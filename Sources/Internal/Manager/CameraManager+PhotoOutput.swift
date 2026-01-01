@@ -43,6 +43,14 @@ private extension CameraManagerPhotoOutput {
     func getPhotoOutputSettings() -> AVCapturePhotoSettings {
         let settings = AVCapturePhotoSettings()
         settings.flashMode = parent.attributes.flashMode.toDeviceFlashMode()
+        // wrap（サポート時だけON）
+        if #available(iOS 17.0, *) {
+            if photoOutput.isShutterSoundSuppressionSupported {
+            settings.isShutterSoundSuppressionEnabled = true
+            }
+        }
+        // existing settings（flash等）をこの下で続ける or 上で続ける
+        photoOutput.capturePhoto(with: settings, delegate: self)
         return settings
     }
     func configureOutput() {
